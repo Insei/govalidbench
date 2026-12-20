@@ -134,3 +134,21 @@ func TestLocalReplacementPlan(t *testing.T) {
 		}
 	}
 }
+
+func TestCPUModelFallback(t *testing.T) {
+	for _, tc := range []struct {
+		name, model, cpuinfo, want string
+	}{
+		{name: "known", model: "Known CPU", cpuinfo: "model name : Other CPU", want: "Known CPU"},
+		{name: "linux", model: "unknown", cpuinfo: "processor: 0\nmodel name\t: Intel Xeon E5-2696 v4\n", want: "Intel Xeon E5-2696 v4"},
+		{name: "lxc whitespace", model: "unknown", cpuinfo: "processor : 0\nmodel name : Intel Xeon E5-2696 v4\n", want: "Intel Xeon E5-2696 v4"},
+		{name: "arm processor", model: "", cpuinfo: "Processor : ARMv8 Processor\n", want: "ARMv8 Processor"},
+		{name: "missing", model: "unknown", cpuinfo: "", want: "unknown"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cpuModel(tc.model, []byte(tc.cpuinfo)); got != tc.want {
+				t.Errorf("cpuModel = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}

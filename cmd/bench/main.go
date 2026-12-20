@@ -176,6 +176,23 @@ func compilerName(requested string) (string, error) {
 	return name, nil
 }
 
+func cpuModel(model string, cpuinfo []byte) string {
+	if model != "" && model != "unknown" {
+		return model
+	}
+	for line := range strings.SplitSeq(string(cpuinfo), "\n") {
+		key, value, ok := strings.Cut(line, ":")
+		if !ok {
+			continue
+		}
+		switch strings.TrimSpace(key) {
+		case "model name", "Processor":
+			return strings.TrimSpace(value)
+		}
+	}
+	return model
+}
+
 func run(o options) error {
 	var s suite
 	if err := load("benchmarks/suite.json", &s); err != nil {
@@ -198,6 +215,10 @@ func run(o options) error {
 	}
 	if err := json.Unmarshal(meta, &env); err != nil {
 		return err
+	}
+	if env.CPU == "" || env.CPU == "unknown" {
+		data, _ := os.ReadFile("/proc/cpuinfo")
+		env.CPU = cpuModel(env.CPU, data)
 	}
 	env.Go, err = compilerName(o.compiler)
 	if err != nil {
