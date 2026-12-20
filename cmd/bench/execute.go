@@ -64,6 +64,11 @@ func (j *job) prepare(root string, s suite, checkOnly bool) error {
 		return err
 	}
 	goCmd := func(args ...string) ([]byte, error) { return invoke(goCommand(j.dir, j.Environment.Go, args...)) }
+	if j.source != "" {
+		if _, err := goCmd("mod", "edit", "-replace", j.Module+"="+j.source); err != nil {
+			return err
+		}
+	}
 	meta, err := goCmd("list", "-m", "-mod=mod", "-json", j.Module)
 	if err != nil {
 		return err
@@ -71,14 +76,33 @@ func (j *job) prepare(root string, s suite, checkOnly bool) error {
 	var revision struct {
 		Version string
 		Time    time.Time
+		Replace *struct{ Dir string }
 	}
 	if err = json.Unmarshal(meta, &revision); err != nil {
 		return err
 	}
-	if revision.Version != j.Version || revision.Time.IsZero() {
+	if revision.Version != j.Version {
 		return fmt.Errorf("invalid module resolution: %s", meta)
 	}
-	j.Revision = revision.Time.UTC().Format(time.DateOnly)
+	if j.source == "" {
+		if revision.Time.IsZero() {
+			return fmt.Errorf("invalid module resolution: %s", meta)
+		}
+		j.Revision = revision.Time.UTC().Format(time.DateOnly)
+	} else {
+		if revision.Replace == nil || filepath.Clean(revision.Replace.Dir) != filepath.Clean(j.source) {
+			return fmt.Errorf("local module replacement was not applied: %s", meta)
+		}
+		commit, err := invoke(exec.Command("git", "-C", j.source, "show", "-s", "--format=%cI", "HEAD"))
+		if err != nil {
+			return err
+		}
+		committed, err := time.Parse(time.RFC3339, strings.TrimSpace(string(commit)))
+		if err != nil {
+			return fmt.Errorf("local source revision: %w", err)
+		}
+		j.Revision = committed.UTC().Format(time.DateOnly)
+	}
 	if _, err := goCmd("test", "-c", "-mod=mod", "-o", "suite.test"); err != nil {
 		match := requiresGo.FindStringSubmatch(err.Error())
 		if match == nil || version.Compare("go"+match[1], j.Environment.Go) <= 0 {

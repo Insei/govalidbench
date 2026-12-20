@@ -17,9 +17,9 @@ import (
 )
 
 type options struct {
-	library, version, workload, export, compiler string
-	check, refresh, local                        bool
-	workers, builders                            int
+	library, version, workload, export, compiler, replace string
+	check, refresh, local                                 bool
+	workers, builders                                     int
 }
 
 func main() {
@@ -36,7 +36,8 @@ func main() {
 	var o options
 	flag.StringVar(&o.compiler, "go", "", "exact benchmark compiler, e.g. 1.24.13 (defaults to the runner's Go version)")
 	flag.StringVar(&o.library, "library", "", "one library, e.g. zog")
-	flag.StringVar(&o.version, "version", "", "one configured version, e.g. v0.24.0")
+	flag.StringVar(&o.version, "version", "", "one version, e.g. v0.24.0")
+	flag.StringVar(&o.replace, "replace", "", "measure a version from a local module: module=/path (requires --version)")
 	flag.StringVar(&o.workload, "workload", "", "scenario name or exact workload key")
 	flag.BoolVar(&o.check, "check", false, "check selected adapters and inputs, including cached cases, without timing or writing results")
 	flag.BoolVar(&o.refresh, "refresh", false, "remeasure selected workloads even if cached")
@@ -45,7 +46,7 @@ func main() {
 	flag.StringVar(&o.export, "export", "", "merge the published caches into a JSON file without timing")
 	flag.BoolVar(&o.local, "local", false, "export the local environment instead of the published one")
 	flag.Parse()
-	filtered := o.library != "" || o.version != "" || o.workload != "" || o.refresh || o.check
+	filtered := o.library != "" || o.version != "" || o.workload != "" || o.refresh || o.check || o.replace != ""
 	if (o.check && o.refresh) || flag.NArg() != 0 || o.workers < 1 || o.builders < 1 || (o.local && o.export == "") ||
 		(o.export != "" && (filtered || (!o.local && (o.workers != 1 || o.compiler != "")))) {
 		flag.Usage()
@@ -66,6 +67,19 @@ func (j *job) supports(w workload) bool {
 }
 
 func plan(s suite, env environment, o options) ([]workload, []*job, error) {
+	var replaceModule, replaceSource string
+	var err error
+	if o.replace != "" {
+		var ok bool
+		replaceModule, replaceSource, ok = strings.Cut(o.replace, "=")
+		if !ok || replaceModule == "" || replaceSource == "" || o.version == "" {
+			return nil, nil, fmt.Errorf("--replace requires module=/path and --version")
+		}
+		replaceSource, err = filepath.Abs(replaceSource)
+		if err != nil {
+			return nil, nil, err
+		}
+	}
 	var data inputs
 	if err := load(fixtures+"/workloads/inputs.json", &data); err != nil {
 		return nil, nil, err
@@ -73,6 +87,7 @@ func plan(s suite, env environment, o options) ([]workload, []*job, error) {
 	workloads := s.workloads(data.Sizes)
 	var jobs []*job
 	seen := map[string]bool{}
+	replaced := false
 	for _, name := range s.Libraries {
 		if o.library != "" && name != o.library {
 			continue
@@ -80,6 +95,12 @@ func plan(s suite, env environment, o options) ([]workload, []*job, error) {
 		var l library
 		if err := load(filepath.Join(fixtures, name, "library.json"), &l); err != nil {
 			return nil, nil, err
+		}
+		if o.replace != "" && l.Module == replaceModule {
+			if !slices.Contains(l.Versions, o.version) {
+				l.Versions = append(l.Versions, o.version)
+			}
+			replaced = true
 		}
 		if name == "zod" {
 			var lock struct {
@@ -115,11 +136,15 @@ func plan(s suite, env environment, o options) ([]workload, []*job, error) {
 				target.Go = ""
 			}
 			path := filepath.Join("benchmarks/results", digest(target), name, v+".json")
+			source := ""
+			if l.Module == replaceModule && v == o.version {
+				source = replaceSource
+			}
 			if seen[path] {
 				return nil, nil, fmt.Errorf("duplicate revision %s %s", name, v)
 			}
 			seen[path] = true
-			j := &job{adapter: a, files: files, path: path, cache: cache{release: release{Library: name, Module: a.Module, Version: v}, Environment: target}}
+			j := &job{adapter: a, files: files, path: path, source: source, cache: cache{release: release{Library: name, Module: a.Module, Version: v}, Environment: target}}
 			if !slices.ContainsFunc(workloads, func(w workload) bool {
 				return j.supports(w) && o.matches(w)
 			}) {
@@ -130,6 +155,9 @@ func plan(s suite, env environment, o options) ([]workload, []*job, error) {
 			}
 			jobs = append(jobs, j)
 		}
+	}
+	if o.replace != "" && !replaced {
+		return nil, nil, fmt.Errorf("no library uses module %q", replaceModule)
 	}
 	if len(jobs) == 0 {
 		return nil, nil, errors.New("no supported versions or workloads match the filters")

@@ -65,6 +65,7 @@ type job struct {
 	adapter      adapter
 	files        map[string][]byte
 	path         string
+	source       string
 	pending      []workload
 	fingerprints map[string]string
 	dir          string

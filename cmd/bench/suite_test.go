@@ -106,3 +106,31 @@ func TestExtendedWorkloadCache(t *testing.T) {
 		}
 	}
 }
+
+func TestLocalReplacementPlan(t *testing.T) {
+	t.Chdir("../..")
+	var s suite
+	if err := load("benchmarks/suite.json", &s); err != nil {
+		t.Fatal(err)
+	}
+	s.Libraries = []string{"zog"}
+	source := t.TempDir()
+	for _, version := range []string{"v0.24.0", "v0.24.1"} {
+		_, jobs, err := plan(s, environment{Go: "go1.26.10"}, options{library: "zog", version: version, replace: "github.com/Oudwins/zog=" + source})
+		if err != nil || len(jobs) != 1 {
+			t.Fatalf("%s: got %d jobs, %v", version, len(jobs), err)
+		}
+		if jobs[0].Version != version || jobs[0].source != source {
+			t.Errorf("%s: unexpected local job: %+v", version, jobs[0])
+		}
+	}
+	for _, o := range []options{
+		{replace: "github.com/Oudwins/zog=" + source},
+		{version: "v0.24.1", replace: "invalid"},
+		{version: "v0.24.1", replace: "example.com/unknown=" + source},
+	} {
+		if _, _, err := plan(s, environment{Go: "go1.26.10"}, o); err == nil {
+			t.Errorf("accepted invalid replacement %+v", o)
+		}
+	}
+}
