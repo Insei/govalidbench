@@ -29,17 +29,17 @@ jobs:
           done
           go run ./cmd/bench --check --go 1.27.0 --library zod
       - name: Check valigo release
-        run: go run ./cmd/bench --check --go 1.27.0 --library valigo --version v0.2.3
+        run: go run ./cmd/bench --check --go 1.27.0 --library valigo --version v0.3.0
       - name: Check out valigo configured modes
         uses: actions/checkout@v7
         with:
           repository: Insei/valigo
-          ref: 4bc95765b755a9a0a89858629344e6cc9de2f1ea
+          ref: v0.3.0
           path: valigo-field-stop
           persist-credentials: false
       - name: Check valigo configured modes
         run: |
-          for version in v0.2.3-default v0.2.3-field-stop; do
+          for version in v0.3.0-field-stop; do
             go run ./cmd/bench --check --go 1.27.0 --library valigo --version "$version" --replace "github.com/insei/valigo=$PWD/valigo-field-stop"
           done
       - run: npm run build

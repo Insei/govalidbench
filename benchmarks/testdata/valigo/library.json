@@ -2,12 +2,12 @@
   "module": "github.com/insei/valigo",
   "versions": [
     "v0.2.3",
-    "v0.2.3-default",
-    "v0.2.3-field-stop"
+    "v0.3.0",
+    "v0.3.0-field-stop"
   ],
   "adapters": [
     {
-      "range": "=0.2.3 || =0.2.3-default",
+      "range": ">=0.2.0",
       "files": [
         "adapter.go",
         "fields.go",
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "range": "=0.2.3-field-stop",
+      "range": "=0.3.0-field-stop",
       "files": [
         "adapter.go",
         "fields.go",
