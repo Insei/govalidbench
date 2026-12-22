@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: Insei/valigo
-          ref: 4bc9576
+          ref: 4bc95765b755a9a0a89858629344e6cc9de2f1ea
           path: valigo-field-stop
           persist-credentials: false
       - name: Check valigo configured modes
