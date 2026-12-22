@@ -7,6 +7,7 @@ import (
 	"github.com/insei/valigo"
 	"github.com/insei/valigo/rules/num"
 	"github.com/insei/valigo/rules/str"
+	"github.com/insei/valigo/shared"
 )
 
 var validationContext = context.Background()
@@ -75,8 +76,8 @@ var (
 		b.Field(&m.String).As(str.Of).MinRunes(3).MaxRunes(10)
 	})
 	sliceValidator = configured(func(b valigo.Configurator[Input], m *Input) {
-		b.Slice(&m.Slice).As(str.Slice).Each(func(elem *str.BaseConfigurator) {
-			elem.MinRunes(2).MaxRunes(10)
+		b.Slice(&m.Slice).Each(func(elem *shared.Field[string]) {
+			elem.As(str.Of).MinRunes(2).MaxRunes(10)
 		})
 	})
 	singleValidator = configured(func(b valigo.Configurator[Input], m *Input) {
