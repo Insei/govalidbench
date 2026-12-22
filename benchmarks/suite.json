@@ -6,6 +6,7 @@
     "ozzo",
     "govalidator",
     "gookit",
+    "muonsoft",
     "zod"
   ],
   "samples": 10,
