@@ -1,8 +1,8 @@
 {
-  "compilers": ["go1.26.10", "go1.24.13"],
+  "compilers": ["go1.27.0"],
   "goos": "linux",
   "goarch": "amd64",
-  "cpu": "AMD Ryzen 5 PRO 5650U with Radeon Graphics",
-  "node": "v24.22.3",
+  "cpu": "Intel(R) Xeon(R) CPU E5-2696 v4 @ 2.20GHz",
+  "node": "v24.24.0",
   "workers": 1
 }

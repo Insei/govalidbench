@@ -12,7 +12,7 @@ import (
 var validationContext = context.Background()
 
 func configured[T any](configure func(valigo.Configurator[T], *T)) *valigo.Validator {
-	v := valigo.New()
+	v := newValidator()
 	valigo.Configure(v, configure)
 	return v
 }

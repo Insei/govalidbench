@@ -1,16 +1,54 @@
 {
   "module": "github.com/insei/valigo",
   "versions": [
-    "v0.2.0",
-    "v0.2.1"
+    "v0.2.3",
+    "v0.2.3-default",
+    "v0.2.3-field-stop"
   ],
   "adapters": [
     {
-      "range": ">=0.2.0 <0.3.0",
+      "range": "=0.2.3 || =0.2.3-default",
       "files": [
         "adapter.go",
         "fields.go",
-        "extended.go"
+        "extended.go",
+        "options_default.go"
+      ],
+      "capabilities": [
+        "string",
+        "slice",
+        "single",
+        "simple",
+        "complex",
+        "rules",
+        "fields",
+        "flat",
+        "create",
+        "collection",
+        "depth",
+        "position",
+        "collectionMode",
+        "optional",
+        "registration",
+        "checkout",
+        "import"
+      ],
+      "assisted": [
+        "flat",
+        "depth",
+        "position",
+        "collectionMode",
+        "registration",
+        "import"
+      ]
+    },
+    {
+      "range": "=0.2.3-field-stop",
+      "files": [
+        "adapter.go",
+        "fields.go",
+        "extended.go",
+        "options_field_stop.go"
       ],
       "capabilities": [
         "string",

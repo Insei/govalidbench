@@ -2,7 +2,7 @@ name: Benchmark site
 on:
   pull_request:
   push:
-    branches: [master]
+    branches: [extended]
 
 permissions:
   contents: read
@@ -14,14 +14,33 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v6
         with:
-          go-version-file: go.mod
+          go-version: 1.27.0
       - run: go test ./...
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: go run ./cmd/bench --check
+      - name: Check release adapters
+        run: |
+          for library in zog validator ozzo govalidator gookit muonsoft go-validate; do
+            go run ./cmd/bench --check --go 1.27.0 --library "$library"
+          done
+          go run ./cmd/bench --check --go 1.27.0 --library zod
+      - name: Check valigo release
+        run: go run ./cmd/bench --check --go 1.27.0 --library valigo --version v0.2.3
+      - name: Check out valigo configured modes
+        uses: actions/checkout@v7
+        with:
+          repository: Insei/valigo
+          ref: 4bc9576
+          path: valigo-field-stop
+          persist-credentials: false
+      - name: Check valigo configured modes
+        run: |
+          for version in v0.2.3-default v0.2.3-field-stop; do
+            go run ./cmd/bench --check --go 1.27.0 --library valigo --version "$version" --replace "github.com/insei/valigo=$PWD/valigo-field-stop"
+          done
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push'
