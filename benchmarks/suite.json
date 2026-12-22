@@ -4,6 +4,7 @@
     "validator",
     "ozzo",
     "govalidator",
+    "go-validate",
     "zod"
   ],
   "samples": 10,

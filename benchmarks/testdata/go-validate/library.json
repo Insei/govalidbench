@@ -1,0 +1,47 @@
+{
+  "module": "github.com/Xwudao/go-validate",
+  "versions": [
+    "v0.2.0",
+    "v0.3.0"
+  ],
+  "adapters": [
+    {
+      "range": ">=0.2.0 <0.4.0",
+      "files": [
+        "adapter.go",
+        "fields.go",
+        "extended.go",
+        "form.go"
+      ],
+      "capabilities": [
+        "string",
+        "slice",
+        "single",
+        "simple",
+        "complex",
+        "rules",
+        "fields",
+        "flat",
+        "create",
+        "collection",
+        "depth",
+        "position",
+        "collectionMode",
+        "optional",
+        "registration",
+        "checkout",
+        "import"
+      ],
+      "assisted": [
+        "flat",
+        "collection",
+        "depth",
+        "position",
+        "collectionMode",
+        "registration",
+        "checkout",
+        "import"
+      ]
+    }
+  ]
+}
