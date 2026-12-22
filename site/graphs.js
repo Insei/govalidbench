@@ -46,6 +46,7 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
   const metric = (p, w) => p.results[w.key][unit].median
   const title = p => `${p.name} ${p.label}`
   const byName = { domain: chosen.map(p => p.name), label: null, tickSize: 0, tickPadding: 10 }
+  const labelWidth = Math.max(92, ...chosen.map(p => p.name.length * 7 + 8))
   const shown = view.value
   const init = view.options.length === 1
   gallery.replaceChildren()
@@ -106,7 +107,7 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
     const x = throughput && mode !== 'log' ? numeric : axis(data, 'value', !throughput)
     const describe = p => `${title(p)} · ${format(p.value)} ${suffix}`
     return {
-      marginLeft: 92, x, y: byName,
+      marginLeft: labelWidth, x, y: byName,
       marks: [
         x.type === 'log' ? null : x.type === 'symlog'
           ? Plot.ruleY(data, { x1: 0, x2: 'value', y: 'name', stroke: 'name', strokeWidth: 2, title: describe })
@@ -151,7 +152,7 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
 
   const samples = chosen.flatMap(p => p.samples.map(value => ({ ...p, value })))
   graph('Sample spread', `Each observation in ${unit} · vertical ticks mark medians`, {
-    marginLeft: 92, x: axis(samples, 'value'), y: byName,
+    marginLeft: labelWidth, x: axis(samples, 'value'), y: byName,
     marks: [
       Plot.dot(samples, { x: 'value', y: 'name', fill: 'name', fillOpacity: 0.45, r: 5,
         title: p => `${title(p)} · ${format(p.value)} ${unit}` }),
@@ -183,7 +184,7 @@ export function drawGallery({ gallery, view, points, chosen, workloads, workload
   graph('Change from previous version', `Change in ${unit} · Requires a result for the immediately preceding version`, bars(changes, unit))
 
   graph('Best to worst version', `All versions · Median ${unit} · Filled dots mark selected versions`, {
-    marginLeft: 92, x: axis(points, 'median'), y: byName,
+    marginLeft: labelWidth, x: axis(points, 'median'), y: byName,
     marks: [
       Plot.ruleY(chosen.map(p => {
         const values = points.filter(other => other.library === p.library).map(other => other.median)
