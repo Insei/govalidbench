@@ -5,6 +5,7 @@
     "valigo",
     "ozzo",
     "govalidator",
+    "gookit",
     "zod"
   ],
   "samples": 10,

@@ -1,0 +1,50 @@
+{
+  "module": "github.com/gookit/validate",
+  "versions": [
+    "v1.5.7",
+    "v1.6.0"
+  ],
+  "adapters": [
+    {
+      "range": ">=1.5.7 <2.0.0",
+      "files": [
+        "adapter.go",
+        "fields.go",
+        "extended.go",
+        "form.go"
+      ],
+      "capabilities": [
+        "string",
+        "slice",
+        "single",
+        "simple",
+        "complex",
+        "rules",
+        "fields",
+        "flat",
+        "create",
+        "collection",
+        "depth",
+        "position",
+        "collectionMode",
+        "optional",
+        "registration",
+        "checkout",
+        "import"
+      ],
+      "assisted": [
+        "string",
+        "slice",
+        "rules",
+        "flat",
+        "collection",
+        "depth",
+        "position",
+        "collectionMode",
+        "registration",
+        "checkout",
+        "import"
+      ]
+    }
+  ]
+}
